@@ -1,0 +1,124 @@
+﻿{% extends "basic/base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block topbar %}
+<header class="topbar">
+    <form method="get" action="{% url 'buildings:building_list' %}" class="search-box" role="search">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search..." aria-label="Search">
+    </form>
+
+    <div class="topbar-right">
+        {% if user.is_authenticated %}
+            <a href="{% url 'repairs:repair_list' %}" class="icon-btn" title="Repairs" aria-label="Repairs">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+            </a>
+            <a href="{% url 'accounts:profile' %}" class="user-profile-pill">
+                <span class="user-avatar">{{ user.username|slice:":2"|upper }}</span>
+                <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+            </a>
+        {% else %}
+            <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-sm">Login</a>
+        {% endif %}
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}
+    <section class="card welcome-banner">
+        <div>
+            <h1 class="page-title">Welcome back, {{ user.get_full_name|default:user.username }}!</h1>
+            <p class="page-subtitle">Here's what's happening in your building.</p>
+        </div>
+        <div class="action-row">
+            <a href="{% url 'buildings:building_list' %}" class="btn btn-primary">View Buildings</a>
+            <a href="{% url 'repairs:repair_list' %}" class="btn btn-secondary">Repairs</a>
+        </div>
+    </section>
+
+    <section class="grid-4 section-gap" aria-label="Overview cards">
+        <div class="card stat-card">
+            <div class="stat-label">Your Building</div>
+            <div class="stat-value">{{ primary_building|default:"Not assigned" }}</div>
+            <a href="{% url 'buildings:building_list' %}" class="stat-link">View Details &rarr;</a>
+        </div>
+
+        <div class="card stat-card">
+            <div class="stat-label">Your Apartment</div>
+            <div class="stat-value">{{ primary_apartment|default:"Not assigned" }}</div>
+            <a href="{% url 'buildings:building_list' %}" class="stat-link">View Apartment &rarr;</a>
+        </div>
+
+        <div class="card stat-card">
+            <div class="stat-label">Next Payment</div>
+            <div class="stat-value">{{ next_payment_label|default:"No upcoming payment" }}</div>
+            <a href="{% url 'fees:fee_list' %}" class="stat-link">View Payments &rarr;</a>
+        </div>
+
+        <div class="card stat-card">
+            <div class="stat-label">Open Repairs</div>
+            <div class="stat-value">{{ open_repairs_count|default:0 }}</div>
+            <a href="{% url 'repairs:repair_list' %}" class="stat-link">View Repairs &rarr;</a>
+        </div>
+    </section>
+
+    <section class="grid-2 section-gap">
+        <div class="card">
+            <div class="card-header-row">
+                <h2 class="section-title">Upcoming Meeting</h2>
+                <a href="{% url 'meetings:meeting_list' %}" class="stat-link">View All &rarr;</a>
+            </div>
+            {% if upcoming_meeting %}
+                <div class="meeting-preview">
+                    <h3 class="item-title">{{ upcoming_meeting.title }}</h3>
+                    <p class="text-muted">{{ upcoming_meeting.scheduled_at }} &middot; {{ upcoming_meeting.location }}</p>
+                    {% if upcoming_meeting.description %}
+                        <p>{{ upcoming_meeting.description }}</p>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="text-muted">No upcoming meetings scheduled.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-header-row">
+                <h2 class="section-title">Recent Activity</h2>
+                <a href="{% url 'fees:fee_list' %}" class="stat-link">View All &rarr;</a>
+            </div>
+            {% if recent_activities %}
+                <ul class="activity-list">
+                    {% for item in recent_activities %}
+                        <li class="activity-item">
+                            <span class="activity-dot"></span>
+                            <span class="activity-text">{{ item }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted">No recent activity to display.</p>
+            {% endif %}
+        </div>
+    </section>
+{% else %}
+    <section class="card">
+        <span class="badge-soft">HomeHub</span>
+        <h1 class="page-title title-spaced">Residential Building Management</h1>
+        <p class="page-subtitle lead-constrained">
+            Manage buildings and apartments, track monthly fees and payments, submit repair requests, and participate in meetings.
+        </p>
+        <div class="action-row">
+            <a href="{% url 'accounts:login' %}" class="btn btn-primary">Login</a>
+            <a href="{% url 'accounts:register' %}" class="btn btn-secondary">Register</a>
+        </div>
+    </section>
+{% endif %}
+{% endblock %}

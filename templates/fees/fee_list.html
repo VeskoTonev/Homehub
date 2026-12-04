@@ -1,0 +1,47 @@
+﻿{% extends "basic/base.html" %}
+
+{% block title %}Fees &amp; Payments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Monthly Fees</h1>
+        <p class="page-subtitle">Track monthly charges, balances, and payments.</p>
+    </div>
+    <div class="action-row">
+        <a href="{% url 'fees:fee_create' %}" class="btn btn-primary">Add Fee</a>
+        <a href="{% url 'fees:payment_create' %}" class="btn btn-secondary">Record Payment</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Fee</th>
+                    <th>Amount</th>
+                    <th>Due Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fee in object_list %}
+                    <tr>
+                        <td><a href="{% url 'fees:fee_detail' fee.pk %}" class="table-link">{{ fee }}</a></td>
+                        <td>{{ fee.amount|default:"-" }}</td>
+                        <td>{{ fee.due_date|default:"-" }}</td>
+                        <td>
+                            <a href="{% url 'fees:fee_detail' fee.pk %}" class="btn btn-secondary btn-sm">Details</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-muted">No fees recorded.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

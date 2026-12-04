@@ -1,0 +1,36 @@
+﻿{% extends "basic/base.html" %}
+
+{% block title %}{{ object.title|default:object }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ object.title|default:object }}</h1>
+        <p class="page-subtitle">{{ object.scheduled_at|default:"" }} &middot; {{ object.location|default:"" }}</p>
+    </div>
+    <div class="action-row">
+        <a href="{% url 'meetings:agenda_item_create' object.pk %}" class="btn btn-primary">Add Agenda Item</a>
+        <a href="{% url 'meetings:participant_create' object.pk %}" class="btn btn-secondary">Add Participant</a>
+        <a href="{% url 'meetings:meeting_results' object.pk %}" class="btn btn-secondary">Results</a>
+        <a href="{% url 'meetings:meeting_update' object.pk %}" class="btn btn-secondary">Edit</a>
+        <a href="{% url 'meetings:meeting_delete' object.pk %}" class="btn btn-danger">Delete</a>
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="section-title">Agenda Items</h2>
+    {% for item in object.agenda_items.all %}
+        <div class="agenda-row">
+            <div>
+                <strong>{{ item }}</strong>
+            </div>
+            <div class="table-actions">
+                <a href="{% url 'meetings:vote_create' item.pk %}" class="btn btn-primary btn-sm">Vote</a>
+                <a href="{% url 'meetings:agenda_item_delete' item.pk %}" class="btn btn-danger btn-sm">Delete</a>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted section-gap-sm">No agenda items added yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

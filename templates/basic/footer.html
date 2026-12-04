@@ -1,0 +1,14 @@
+<footer class="app-footer">
+    <div class="footer-left">HomeHub &copy; 2026. All rights reserved.</div>
+    <div class="footer-links">
+        <a href="{% url 'home' %}">Dashboard</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'buildings:building_list' %}">Buildings</a>
+            <a href="{% url 'fees:fee_list' %}">Payments</a>
+            <a href="{% url 'meetings:meeting_list' %}">Meetings</a>
+        {% else %}
+            <a href="{% url 'accounts:login' %}">Login</a>
+            <a href="{% url 'accounts:register' %}">Register</a>
+        {% endif %}
+    </div>
+</footer>

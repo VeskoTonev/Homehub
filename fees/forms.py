@@ -2,7 +2,6 @@ from decimal import Decimal
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db.models import Sum
-from buildings.models import Apartment
 from fees.models import MonthlyFee, Payment
 
 class MonthlyFeeForm(forms.ModelForm):
@@ -16,7 +15,7 @@ class MonthlyFeeForm(forms.ModelForm):
             'due_date':"Due date",
         }
 
-        help_text = {
+        help_texts = {
             'billing_month': "Choose date for billing month",
             'amount_due': "The money must be above 0.01"
         }
@@ -29,18 +28,18 @@ class MonthlyFeeForm(forms.ModelForm):
 
     def __init__(self,*args,**kwargs):
         allowed_apartments = kwargs.pop('allowed_apartments',None)
-        fixed_apartments = kwargs.pop('fixed_apartments',None)
+        fixed_apartment = kwargs.pop('fixed_apartments',None)
         super().__init__(*args,**kwargs)
 
         if allowed_apartments is not None:
             self.fields['apartment'].queryset = allowed_apartments
 
-        if fixed_apartments is not None:
-            self.fields['apartment'].initial = fixed_apartments
+        if fixed_apartment is not None:
+            self.fields['apartment'].initial = fixed_apartment
             self.fields['apartment'].disabled = True
 
     def clean_amount_due(self):
-        amount_due = self.cleaned_data['amount_due']
+        amount_due = self.cleaned_data.get('amount_due')
         if amount_due is None or amount_due <= Decimal('0.01'):
             raise ValidationError('Amount must be greater than 0.01')
         return amount_due
@@ -88,8 +87,6 @@ class PaymentCreateForm(forms.ModelForm):
             'reference_number':'Reference number'
         }
 
-
-
         widgets = {
             'amount': forms.NumberInput(attrs={'step': '0.01', 'min': '0.02'}),
             'paid_at': forms.DateInput(attrs={'type': 'date'}),
@@ -98,7 +95,7 @@ class PaymentCreateForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         self.fixed_fee = kwargs.pop('fixed_fee', None)
-        allowed_fees= kwargs.pop('allowed_gees', None)
+        allowed_fees= kwargs.pop('allowed_fees', None)
         super().__init__(*args, **kwargs)
 
         if allowed_fees is not None:
@@ -107,7 +104,7 @@ class PaymentCreateForm(forms.ModelForm):
         target_fee = self.fixed_fee or self.instance.monthly_fee_id and self.instance.monthly_fee
         if self.fixed_fee is not None:
             self.fields['monthly_fee'].initial = self.fixed_fee
-            self.fields['apartment'].disabled = True
+            self.fields['monthly_fee'].disabled = True
 
         if target_fee:
             approved_total = (
@@ -136,8 +133,10 @@ class PaymentCreateForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         fee = self.fixed_fee or cleaned_data.get('monthly_fee')
-        billing_month = cleaned_data.get('billing_month')
         amount = cleaned_data.get('amount')
+
+        if not fee or amount is None:
+            return cleaned_data
 
         if amount > fee.amount_due:
             self.add_error('amount','The payment cannot exceed the amount of the fee due.')

@@ -1,0 +1,42 @@
+﻿{% extends "basic/base.html" %}
+
+{% block title %}Apartments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Apartments</h1>
+        <p class="page-subtitle">List of apartments.</p>
+    </div>
+    <a href="{% url 'buildings:apartment_create' %}" class="btn btn-primary">Add Apartment</a>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Apartment</th>
+                    <th>Building</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for apartment in object_list %}
+                    <tr>
+                        <td><a href="{% url 'buildings:apartment_detail' apartment.pk %}" class="table-link">{{ apartment }}</a></td>
+                        <td>{{ apartment.building }}</td>
+                        <td>
+                            <a href="{% url 'buildings:apartment_detail' apartment.pk %}" class="btn btn-secondary btn-sm">Details</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-muted">No apartments found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

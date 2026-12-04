@@ -1,0 +1,44 @@
+﻿{% extends "basic/base.html" %}
+
+{% block title %}Meetings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Building Meetings</h1>
+        <p class="page-subtitle">Scheduled meetings, agenda items, and voting.</p>
+    </div>
+    <a href="{% url 'meetings:meeting_create' %}" class="btn btn-primary">Schedule Meeting</a>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Meeting</th>
+                    <th>Date &amp; Time</th>
+                    <th>Location</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for meeting in object_list %}
+                    <tr>
+                        <td><a href="{% url 'meetings:meeting_detail' meeting.pk %}" class="table-link">{{ meeting.title|default:meeting }}</a></td>
+                        <td>{{ meeting.scheduled_at|default:"-" }}</td>
+                        <td>{{ meeting.location|default:"-" }}</td>
+                        <td>
+                            <a href="{% url 'meetings:meeting_detail' meeting.pk %}" class="btn btn-secondary btn-sm">Open</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-muted">No meetings scheduled.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

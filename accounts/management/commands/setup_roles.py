@@ -7,8 +7,8 @@ class Command(BaseCommand):
     help = "Creates default user groups and assigns model permissions."
 
     def handle(self, *args, **options):
-        residents_group = Group.objects.get_or_create(name="Residents")
-        managers_group = Group.objects.get_or_create(name="Building Managers")
+        residents_group, _ = Group.objects.get_or_create(name="Residents")
+        managers_group, _ = Group.objects.get_or_create(name="Building Managers")
 
         building_ct = ContentType.objects.get_for_model(Building)
         apartment_ct = ContentType.objects.get_for_model(Apartment)

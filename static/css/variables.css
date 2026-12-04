@@ -1,0 +1,19 @@
+:root {
+    --color-navy: #243B53;
+    --color-navy-dark: #1B2D40;
+    --color-green: #4F8A78;
+    --color-green-hover: #3F7363;
+    --color-green-soft: #E5F0EB;
+
+    --color-bg: #F5F7F6;
+    --color-surface: #FFFFFF;
+    --color-text: #1E293B;
+    --color-text-muted: #64748B;
+    --color-border: #E2E8F0;
+
+    --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-pill: 999px;
+    --shadow-card: 0 1px 3px rgba(36, 59, 83, 0.06);
+}

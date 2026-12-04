@@ -1,0 +1,83 @@
+{% extends "basic/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/accounts_manager.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+    <h1>Registration</h1>
+
+    {% if messages %}
+    <div class="flash-messages">
+        {% for message in messages %}
+        <div class="flash-message flash-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="form-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            {% if field.name != "request_manager_role" and field.name != "verification_notes" %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}
+                <small class="form-help">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endfor %}
+
+        <fieldset class="manager-request-box">
+            <legend>Building Manager Verification (Optional)</legend>
+
+            <div class="form-group form-check">
+                {{ form.request_manager_role }}
+                {{ form.request_manager_role.label_tag }}
+                {% if form.request_manager_role.help_text %}
+                <small class="form-help">{{ form.request_manager_role.help_text }}</small>
+                {% endif %}
+                {% for error in form.request_manager_role.errors %}
+                <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group" id="verification-notes-group">
+                {{ form.verification_notes.label_tag }}
+                {{ form.verification_notes }}
+                {% for error in form.verification_notes.errors %}
+                <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        </fieldset>
+
+        <button type="submit" class="btn-primary">Register</button>
+    </form>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const checkbox = document.getElementById("id_request_manager_role");
+    const notesGroup = document.getElementById("verification-notes-group");
+    if (!checkbox || !notesGroup) return;
+
+    function toggleNotes() {
+        notesGroup.style.display = checkbox.checked ? "block" : "none";
+    }
+
+    toggleNotes();
+    checkbox.addEventListener("change", toggleNotes);
+});
+</script>
+{% endblock %}

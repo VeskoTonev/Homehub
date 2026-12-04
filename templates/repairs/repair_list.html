@@ -1,0 +1,42 @@
+﻿{% extends "basic/base.html" %}
+
+{% block title %}Repairs{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Repair Requests</h1>
+        <p class="page-subtitle">Track maintenance and repair requests.</p>
+    </div>
+    <a href="{% url 'repairs:repair_create' %}" class="btn btn-primary">New Repair Request</a>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Request</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for repair in object_list %}
+                    <tr>
+                        <td><a href="{% url 'repairs:repair_detail' repair.pk %}" class="table-link">{{ repair }}</a></td>
+                        <td><span class="badge-soft">{{ repair.get_status_display|default:repair.status }}</span></td>
+                        <td>
+                            <a href="{% url 'repairs:repair_detail' repair.pk %}" class="btn btn-secondary btn-sm">Details</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-muted">No repair requests found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

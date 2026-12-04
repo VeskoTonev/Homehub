@@ -1,0 +1,40 @@
+﻿{% extends "basic/base.html" %}
+
+{% block title %}Memberships{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Apartment Memberships</h1>
+        <p class="page-subtitle">Residents and owners assigned to apartments.</p>
+    </div>
+    <a href="{% url 'buildings:membership_create' %}" class="btn btn-primary">Add Membership</a>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Membership</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in object_list %}
+                    <tr>
+                        <td>{{ item }}</td>
+                        <td>
+                            <a href="{% url 'buildings:membership_delete' item.pk %}" class="btn btn-danger btn-sm">Remove</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2" class="text-muted">No memberships found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+﻿{% extends "basic/base.html" %}
+
+{% block title %}{{ object }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ object }}</h1>
+        <p class="page-subtitle">{{ object.address|default:"" }}</p>
+    </div>
+    <div class="action-row">
+        <a href="{% url 'buildings:apartment_create' %}" class="btn btn-primary">Add Apartment</a>
+        <a href="{% url 'buildings:building_update' object.pk %}" class="btn btn-secondary">Edit</a>
+        <a href="{% url 'buildings:building_delete' object.pk %}" class="btn btn-danger">Delete</a>
+        <a href="{% url 'buildings:building_list' %}" class="btn btn-secondary">Back</a>
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="section-title">Apartments</h2>
+    <div class="table-wrap section-gap-sm">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Apartment</th>
+                    <th>Floor</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for apartment in object.apartments.all %}
+                    <tr>
+                        <td><a href="{% url 'buildings:apartment_detail' apartment.pk %}" class="table-link">{{ apartment }}</a></td>
+                        <td>{{ apartment.floor|default:"-" }}</td>
+                        <td>
+                            <a href="{% url 'buildings:apartment_detail' apartment.pk %}" class="btn btn-secondary btn-sm">Details</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-muted">No apartments in this building yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

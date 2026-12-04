@@ -1,7 +1,4 @@
 from decimal import Decimal
-from multiprocessing import context
-
-from django.contrib.auth.models import PermissionsMixin
 from django.shortcuts import get_object_or_404
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import IntegrityError, transaction
@@ -62,7 +59,7 @@ class MonthlyFeeListView(LoginRequiredMixin, ListView):
         )
 
         if not user.is_superuser:
-            if user.groups.filter(name='Building Manager').exists():
+            if user.groups.filter(name='Building Managers').exists():
                 qs = qs.filter(apartment__building__manager=user)
             else:
                 active_apartment_ids = ApartmentMembership.objects.filter(
@@ -100,7 +97,7 @@ class MonthlyFeeListView(LoginRequiredMixin, ListView):
 
             total_due += fee.amount_due
             total_paid += fee.paid_amount
-            total_remaining += fee.remaining
+            total_remaining += remaining
 
         context['fees'] = fees_with_balance
         context['total_due'] = total_due
@@ -130,7 +127,7 @@ class MonthlyFeeDetailView(MonthlyFeeAccessMixin,DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         fee = self.object
-        payments = fee.payment.order_by('-paid_at','-id')
+        payments = fee.payments.order_by('-paid_at','-id')
         paid_amount = sum(
             (p.amount for p in payments if p.status == Payment.StatusChoices.APPROVED), Decimal('0.00')
         )
@@ -153,7 +150,7 @@ class MonthlyFeeCreateView(BuildingManagerRequiredMixin, CreateView):
         return super().dispatch(request,*args,**kwargs)
 
     def get_allowed_apartment(self):
-        qs = Apartment.objects.select_related('Building')
+        qs = Apartment.objects.select_related('building')
         if not self.request.user.is_superuser:
             qs = qs.filter(building__manager=self.request.user)
         return qs
@@ -166,21 +163,26 @@ class MonthlyFeeCreateView(BuildingManagerRequiredMixin, CreateView):
         return kwargs
 
     def form_valid(self, form):
-        if self.apartment:
-            if(
-                not self.request.user.is_superuser
-                and self.apartment.building.manager_id != self.request.user.id
-            ):
-                form.add_error(None,'You do not have permission to create taxes for this apartment')
-                return self.form_invalid(form)
-            form.instance.apartment = self.apartment
+        target_apartment = self.apartment or form.cleaned_data.get('apartment')
+        if not target_apartment:
+            form.add_error('apartment','Please select an apartment')
+            return self.form_invalid(form)
 
-            try:
-                with transaction.atomic():
-                    return super.form_valid(form)
-            except IntegrityError:
-                form.add_error(None, 'Tax for this apartment have already been created')
-                return self.form_invalid(form)
+        if(
+            not self.request.user.is_superuser
+            and target_apartment.building.manager_id != self.request.user.id
+        ):
+            form.add_error(None,'You do not have permission to create taxes for this apartment.')
+            return self.form_invalid(form)
+
+        form.instance.apartment = target_apartment
+
+        try:
+            with transaction.atomic():
+                return super().form_valid(form)
+        except IntegrityError:
+            form.add_error(None, ' Tax for this apartment have already been created.')
+            return self.form_invalid(form)
 
 
     def get_success_url(self):
@@ -212,7 +214,7 @@ class MonthlyFeeUpdateView(BuildingManagerRequiredMixin,MonthlyFeeAccessMixin, U
 class MonthlyFeeDeleteView(BuildingManagerRequiredMixin,MonthlyFeeAccessMixin, DeleteView):
     model = MonthlyFee
     template_name = 'fees/fee_confirm_delete.html'
-    success_url = reverse_lazy('fee:fee_list')
+    success_url = reverse_lazy('fees:fee_list')
 
     def get_queryset(self):
         qs = super().get_queryset().select_related('apartment','apartment__building')
@@ -240,11 +242,11 @@ class PaymentCreateView(LoginRequiredMixin, CreateView):
         qs = MonthlyFee.objects.select_related('apartment','apartment__building')
         if user.is_superuser:
             return qs
-        if user.groups.filter(name='Building Manager').exists():
+        if user.groups.filter(name='Building Managers').exists():
             return qs.filter(apartment__building__manager=user)
         active_apartment_ids = ApartmentMembership.objects.filter(
             user = user,
-            is_activ=True
+            is_active=True
         ).values_list('apartment_id',flat=True)
         return qs.filter(apartment_id__in=active_apartment_ids)
 
@@ -265,13 +267,13 @@ class PaymentCreateView(LoginRequiredMixin, CreateView):
 
         try:
             with transaction.atomic():
-                return super.form_valid(form)
+                return super().form_valid(form)
         except IntegrityError:
             form.add_error('reference_number', 'This reference number already exists.')
             return self.form_invalid(form)
 
     def get_success_url(self):
-        return reverse('fees:fee_detail', kwargs={'pk': self.monthly_fee.pk})
+        return reverse('fees:fee_detail', kwargs={'pk': self.object.monthly_fee.pk})
 
 
 

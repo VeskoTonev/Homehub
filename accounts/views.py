@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import Group
@@ -14,10 +15,16 @@ class UserRegisterView(CreateView):
     success_url = reverse_lazy("accounts:profile")
 
     def form_valid(self, form):
-        response = super.form_valid(form)
+        response = super().form_valid(form)
         resident_group = Group.objects.filter(name="Residents").first()
         if resident_group:
             self.object.groups.add(resident_group)
+
+        if form.cleaned_data.get('request_manager_role'):
+            messages.info(
+                self.request,
+                'Your Building Manager request has been submitted for verification.'
+            )
         login(self.request, self.object)
         return response
 

@@ -1,0 +1,14 @@
+﻿{% extends "basic/base.html" %}
+
+{% block title %}Page Not Found{% endblock %}
+
+{% block content %}
+<section class="card error-card">
+    <span class="badge-soft">404</span>
+    <h1 class="page-title title-spaced">Page Not Found</h1>
+    <p class="page-subtitle">The page you are looking for does not exist or may have been moved.</p>
+    <div class="action-row">
+        <a href="{% url 'home' %}" class="btn btn-primary">Back to Dashboard</a>
+    </div>
+</section>
+{% endblock %}

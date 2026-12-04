@@ -1,0 +1,28 @@
+﻿{% extends "basic/base.html" %}
+
+{% block title %}{{ object }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ object }}</h1>
+        <p class="page-subtitle">Repair request details.</p>
+    </div>
+    <div class="action-row">
+        <a href="{% url 'repairs:repair_update' object.pk %}" class="btn btn-secondary">Edit</a>
+        <a href="{% url 'repairs:repair_delete' object.pk %}" class="btn btn-danger">Delete</a>
+        <a href="{% url 'repairs:repair_list' %}" class="btn btn-secondary">Back</a>
+    </div>
+</div>
+
+<div class="card detail-card">
+    <dl class="detail-list">
+        <dt>Request</dt>
+        <dd>{{ object }}</dd>
+        <dt>Status</dt>
+        <dd><span class="badge-soft">{{ object.get_status_display|default:object.status }}</span></dd>
+        <dt>Description</dt>
+        <dd>{{ object.description|default:"No description provided." }}</dd>
+    </dl>
+</div>
+{% endblock %}

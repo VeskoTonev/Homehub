@@ -1,0 +1,32 @@
+﻿{% extends "basic/base.html" %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Profile</h1>
+        <p class="page-subtitle">Account details and assigned roles.</p>
+    </div>
+    <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary">Edit Profile</a>
+</div>
+
+<div class="card detail-card">
+    <dl class="detail-list">
+        <dt>Username</dt>
+        <dd>{{ user.username }}</dd>
+        <dt>Full Name</dt>
+        <dd>{{ user.get_full_name|default:"Not set" }}</dd>
+        <dt>Email</dt>
+        <dd>{{ user.email|default:"Not set" }}</dd>
+        <dt>Roles</dt>
+        <dd>
+            {% for group in user.groups.all %}
+                <span class="badge-soft">{{ group.name }}</span>
+            {% empty %}
+                <span class="text-muted">No roles assigned</span>
+            {% endfor %}
+        </dd>
+    </dl>
+</div>
+{% endblock %}

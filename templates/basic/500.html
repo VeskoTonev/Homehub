@@ -1,0 +1,14 @@
+﻿{% extends "basic/base.html" %}
+
+{% block title %}Server Error{% endblock %}
+
+{% block content %}
+<section class="card error-card">
+    <span class="badge-soft">500</span>
+    <h1 class="page-title title-spaced">Something Went Wrong</h1>
+    <p class="page-subtitle">An unexpected error occurred while processing your request.</p>
+    <div class="action-row">
+        <a href="{% url 'home' %}" class="btn btn-primary">Back to Dashboard</a>
+    </div>
+</section>
+{% endblock %}

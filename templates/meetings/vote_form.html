@@ -1,0 +1,35 @@
+﻿{% extends "basic/base.html" %}
+
+{% block title %}Cast Vote{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Cast Vote</h1>
+        <p class="page-subtitle">Submit your vote on this agenda item.</p>
+    </div>
+</div>
+
+<div class="card form-card">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="field-errors form-errors-banner">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
+                {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
+            </div>
+        {% endfor %}
+
+        <div class="action-row">
+            <button type="submit" class="btn btn-primary">Submit Vote</button>
+            <a href="{% url 'meetings:meeting_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+﻿{% extends "basic/base.html" %}
+
+{% block title %}{{ object }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ object }}</h1>
+        <p class="page-subtitle">{{ object.building }}</p>
+    </div>
+    <div class="action-row">
+        <a href="{% url 'buildings:apartment_update' object.pk %}" class="btn btn-secondary">Edit</a>
+        <a href="{% url 'buildings:apartment_delete' object.pk %}" class="btn btn-danger">Delete</a>
+        <a href="{% url 'buildings:building_detail' object.building.pk %}" class="btn btn-secondary">Back to Building</a>
+    </div>
+</div>
+
+<div class="card detail-card">
+    <dl class="detail-list">
+        <dt>Building</dt>
+        <dd>{{ object.building }}</dd>
+        <dt>Number</dt>
+        <dd>{{ object.number|default:object }}</dd>
+        <dt>Floor</dt>
+        <dd>{{ object.floor|default:"-" }}</dd>
+    </dl>
+</div>
+{% endblock %}
